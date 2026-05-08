@@ -16,6 +16,7 @@ Then open **http://localhost:3000** in the browser. The terminal must stay open 
 ```
 C:\Personal Finance\
 ├── index.html        # Full frontend (HTML + CSS + JS, single file)
+├── demo.html         # Static demo version — localStorage instead of SQLite, for GitHub Pages
 ├── server.js         # Express backend + SQLite logic
 ├── finance.db        # SQLite database (auto-created on first run)
 ├── package.json      # npm config — "start" script = node server.js
@@ -134,7 +135,7 @@ modal-backdrop  (Edit Transaction modal, shown on demand)
 | 2 | Edit transactions — modal with pre-filled fields, PUT endpoint | Done |
 | 3 | Search & text filter — real-time filter by note/category, works with month filter | Done |
 | 4 | Dark mode — CSS variable system, toggle in header, persisted to localStorage | Done |
-| 5 | Mobile responsiveness | **Skipped** — desktop-only app, not needed |
+| 5 | Mobile responsiveness — CSS media queries, responsive at 768px and 480px | Done |
 | 6 | Monthly trends bar chart — last 6 months income vs expenses on Dashboard | Done |
 
 ## Design decisions & constraints
@@ -150,6 +151,7 @@ modal-backdrop  (Edit Transaction modal, shown on demand)
 - Month filter dropdown is **auto-populated** — no hardcoded months
 - Export CSV button is **only visible on the Transactions tab**
 - Edit modal closes when clicking the backdrop or Cancel; shows an alert if the PUT request fails
+- **Responsive breakpoints** — `@media (max-width: 768px)`: grids collapse to 1 col, form reflows to 2 cols, filter bar wraps, header subtitle hidden; `@media (max-width: 480px)`: summary cards stack to 1 col, form fully single-col, modal grid collapses
 
 ## Categories
 | Income        | Expense       |
@@ -179,21 +181,19 @@ modal-backdrop  (Edit Transaction modal, shown on demand)
 ### Deployment status
 - [x] demo.html created
 - [x] README.md updated with Live Demo section and Phase 2 features
-- [ ] Git not yet installed on this machine — user needs to install from git-scm.com/download/win, then reopen VS Code
-- [ ] Repo not yet pushed to GitHub
-- [ ] GitHub Pages not yet enabled
+- [x] Git installed (v2.54.0)
+- [x] Repo pushed to GitHub — https://github.com/mustafanoman128/personal-finance
+- [x] GitHub Pages enabled — live at https://mustafanoman128.github.io/personal-finance/demo.html
 
-### Push commands (run after Git is installed)
+### Git workflow (already set up)
+Git is installed (v2.54.0), repo is initialized, remote is set. To push future changes:
 ```powershell
 cd "C:\Personal Finance"
-git init
-git add .
-git commit -m "Initial commit — Personal Finance Tracker"
-git branch -M main
-git remote add origin https://github.com/mustafanoman128/personal-finance.git
-git push -u origin main
+git add <files>
+git commit -m "your message"
+git push
 ```
-Then go to repo **Settings → Pages → Branch: main / root → Save**.
+GitHub Pages auto-deploys on push — demo is live within ~1 minute.
 
 ---
 

@@ -1,7 +1,7 @@
 # Product Requirements Document
 ## Personal Finance Web App
 
-**Version:** 2.0 (Final)
+**Version:** 2.1 (Final)
 **Date:** 2026-05-08
 **Status:** Complete
 
@@ -29,7 +29,6 @@ A full-stack, browser-based personal finance tracker that lets a user log income
 - No multi-currency support
 - No recurring/scheduled transactions
 - No budget limits or alerts
-- No mobile responsiveness (desktop-only by design)
 
 ---
 
@@ -119,7 +118,11 @@ A full-stack, browser-based personal finance tracker that lets a user log income
 - Preference saved to `localStorage` key `pf_dark` — persists across sessions
 
 ### 6.5 Mobile Responsiveness
-- **Skipped** — desktop-only application by design
+- Fully responsive layout using CSS media queries — no frameworks
+- **768px and below (tablet):** two-column grids collapse to single column; add form reflows to 2 columns with note and button spanning full width; filter bar wraps with month select and search side-by-side; header subtitle hidden; modal goes full-width
+- **480px and below (phone):** summary cards stack to 1 column; add form goes fully single-column; modal fields stack vertically
+- Table scrolls horizontally on small screens via existing `overflow-x: auto`
+- Charts (doughnut and bar) resize automatically via Chart.js `responsive: true`
 
 ### 6.6 Monthly Trends Bar Chart
 - Grouped bar chart on the Dashboard, below Top Categories and Recent Transactions
@@ -227,6 +230,8 @@ A full-stack, browser-based personal finance tracker that lets a user log income
 - [x] Monthly trends bar chart shows last 6 months of income vs expenses
 - [x] Bar chart updates when transactions are added, edited, or deleted
 - [x] Both charts update correctly when dark mode is toggled
+- [x] Layout is usable on phones (480px) and tablets (768px)
+- [x] Charts resize correctly on all screen sizes
 
 ---
 

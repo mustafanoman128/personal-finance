@@ -22,6 +22,7 @@ Try it instantly — no install needed:
 - **Month Filter** — scope all views to a specific month or view all time
 - **Search** — real-time filter by category or note text, works alongside the month filter
 - **Dark Mode** — full theme toggle, persisted across sessions
+- **Mobile Responsive** — works on phones and tablets as well as desktop
 - **CSV Export** — download your transactions as a `.csv` file, respecting the active filter
 - **SQLite Database** — data stored in a local `finance.db` file, not the browser
 
@@ -75,6 +76,7 @@ Go to **http://localhost:3000** in your browser.
 ```
 personal-finance/
 ├── index.html        # Frontend — UI, charts, and all client-side logic
+├── demo.html         # Static demo version hosted on GitHub Pages (localStorage)
 ├── server.js         # Backend — Express server and SQLite API endpoints
 ├── package.json      # npm configuration and dependencies
 ├── PRD.md            # Product Requirements Document
@@ -97,7 +99,7 @@ personal-finance/
 ## Important Notes
 
 - **`finance.db` is excluded from git** — it contains your personal financial data and should never be committed to a public repository.
-- The app is **desktop-first** and designed for local use only. It is not deployed to the internet.
+- The app is designed for local use only. It is not deployed to the internet.
 - Data does not sync across devices or browsers — it lives entirely on your machine.
 
 ---
