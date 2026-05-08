@@ -406,6 +406,46 @@
       transition: background 0.15s;
     }
     .btn-save:hover { background: #5a67d8; }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      header { padding: 14px 16px; gap: 10px; }
+      header h1 { font-size: 1.2rem; }
+      header .subtitle { display: none; }
+
+      .tab-bar { padding: 0 16px; }
+      .tab { padding: 12px 14px; font-size: 0.88rem; }
+
+      main { margin: 16px auto; padding: 0 12px; }
+      .view { gap: 16px; }
+      .card { padding: 18px; }
+
+      .dash-bottom-grid,
+      .bottom-grid { grid-template-columns: 1fr; }
+
+      .form-grid { grid-template-columns: 1fr 1fr; }
+      .form-grid > .form-group:nth-child(n+5) { grid-column: 1 / -1; }
+      .form-grid > .form-group:last-child > label { display: none; }
+
+      .filter-bar { flex-wrap: wrap; padding: 12px 16px; gap: 8px; }
+      .filter-bar > label { display: none; }
+      .filter-divider { display: none; }
+      .filter-bar select { flex: 1 1 auto; }
+      .search-wrap { flex: 2 1 160px; }
+      .search-wrap input { width: 100%; }
+      .filter-period-badge { width: 100%; margin-left: 0; }
+
+      .modal-backdrop { padding: 16px; }
+      .modal { max-width: 100%; padding: 24px 20px; }
+    }
+
+    @media (max-width: 480px) {
+      .summary-grid { grid-template-columns: 1fr; }
+      .summary-card .amount { font-size: 1.5rem; }
+      .form-grid { grid-template-columns: 1fr; }
+      .modal-grid { grid-template-columns: 1fr; }
+      .modal-grid .full { grid-column: auto; }
+    }
   </style>
 </head>
 <body>
