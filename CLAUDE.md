@@ -1,159 +1,225 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 # Personal Finance Tracker — Project Context
 
 ## What this project is
-A full-stack browser-based personal finance tracker with a tab-based UI, served by a lightweight Node.js/Express backend. Data is persisted in a local SQLite database (`finance.db`). There is no authentication, no cloud sync, and no external services — everything runs locally on the user's machine.
+A full-stack browser-based personal finance tracker with a tab-based UI, served by a lightweight Node.js/Express backend. Data is persisted in a local SQLite database (`finance.db`). No authentication, no cloud sync, no external services — everything runs locally.
 
 ## How to run
+```powershell
+cd "C:\Users\musta\Desktop\PROJECTS\Personal Finance"
+npm install        # first time only
+npm start          # or: node server.js
 ```
-cd "C:\Personal Finance"
-node server.js
-```
-Then open **http://localhost:3000** in the browser. The terminal must stay open while using the app. Press `Ctrl+C` to stop.
+Open **http://localhost:3000**. The terminal must stay open. Press `Ctrl+C` to stop.
 
-> Do NOT open `index.html` directly as a file (`file://`) — fetch calls to the API will fail. It must be served by the Node server.
+> Do NOT open `index.html` directly as a `file://` URL — fetch calls to the API will fail.
 
-## File structure
-```
-C:\Personal Finance\
-├── index.html        # Full frontend (HTML + CSS + JS, single file)
-├── demo.html         # Static demo version — localStorage instead of SQLite, for GitHub Pages
-├── server.js         # Express backend + SQLite logic
-├── finance.db        # SQLite database (auto-created on first run)
-├── package.json      # npm config — "start" script = node server.js
-├── package-lock.json # Lockfile, do not edit manually
-├── node_modules/     # express, better-sqlite3
-├── PRD.md            # Product requirements document (both phases)
-├── README.md         # GitHub-facing documentation
-└── CLAUDE.md         # This file
-```
+`server.js` uses `express.static(__dirname)`, so every file in the project root is served. `demo.html` is accessible at `http://localhost:3000/demo.html` as well as on GitHub Pages.
+
+`finance.db` is gitignored — it holds personal financial data and must never be committed.
 
 ## Tech stack
 | Layer    | Choice                                      |
 |----------|---------------------------------------------|
 | Frontend | Vanilla HTML + CSS + JavaScript (ES6+)      |
 | Charts   | Chart.js 4.4.0 (CDN)                        |
-| Backend  | Node.js v25 + Express v5                    |
+| Excel    | SheetJS xlsx 0.18.5 (CDN)                   |
+| Backend  | Node.js + Express v5                        |
 | Database | SQLite via better-sqlite3                   |
 
 ## Database schema
-Single table in `finance.db`:
 ```sql
 CREATE TABLE IF NOT EXISTS transactions (
-  id       TEXT PRIMARY KEY,
-  date     TEXT NOT NULL,
-  type     TEXT NOT NULL,
+  id       TEXT PRIMARY KEY,   -- client-generated: timestamp + random
+  date     TEXT NOT NULL,       -- ISO string YYYY-MM-DD
+  type     TEXT NOT NULL,       -- "income" | "expense"
   category TEXT NOT NULL,
   amount   REAL NOT NULL,
   note     TEXT NOT NULL DEFAULT ''
 )
 ```
-- `id` is a client-generated uid (timestamp + random string)
-- `date` is stored as ISO string `YYYY-MM-DD`
-- `type` is either `"income"` or `"expense"`
 
 ## API endpoints
-| Method | Endpoint                  | Description                    |
-|--------|---------------------------|--------------------------------|
-| GET    | `/api/transactions`       | Return all rows, newest first  |
-| POST   | `/api/transactions`       | Insert a new transaction       |
-| PUT    | `/api/transactions/:id`   | Update an existing transaction |
-| DELETE | `/api/transactions/:id`   | Delete by id                   |
+| Method | Endpoint                    | Description                                        |
+|--------|-----------------------------|----------------------------------------------------|
+| GET    | `/api/transactions`         | Return all rows, newest first                      |
+| POST   | `/api/transactions`         | Insert a new transaction                           |
+| PUT    | `/api/transactions/:id`     | Update an existing transaction                     |
+| DELETE | `/api/transactions/:id`     | Delete by id                                       |
+| POST   | `/api/transactions/bulk`    | Bulk insert; uses INSERT OR IGNORE for dupe guard  |
+
+---
 
 ## Frontend architecture
-All logic is in `index.html` inside a single `<script>` block.
+All logic lives in `index.html` — one `<style>` block, HTML body, one `<script>` block. No build step, no bundler.
 
 ### CSS approach
-All colors are defined as **CSS custom properties** on `:root` (light mode) and overridden on `body.dark` (dark mode). No hardcoded color values exist outside these two blocks. This makes dark mode a clean toggle with no overrides scattered through the file.
+All colors are **CSS custom properties** on `:root` (light) overridden by `body.dark` (dark mode). Never add hardcoded color values outside those two blocks — always use a variable.
 
-### Global state
+### Currency formatting
+All amounts go through `fmt(n)` — outputs `Rs` prefix with thousands separators (e.g. `Rs 12,500.00`). Never format amounts inline; always call `fmt()`.
+
+### Global state — core app
 | Variable | Description |
 |---|---|
 | `transactions` | In-memory array, reloaded from API after every mutation |
-| `activeFilter` | `"all"` or `"YYYY-MM"` — scopes the Transactions tab |
+| `activeFilter` | `"all"`, `"YYYY-MM"`, or `"custom"` — scopes the Transactions tab |
+| `customDateFrom` | ISO date string for custom range start (`""` when not active) |
+| `customDateTo` | ISO date string for custom range end (`""` when not active) |
 | `activeTab` | `"dashboard"` or `"transactions"` |
-| `pieChartInstance` | Chart.js doughnut instance (updated in-place) |
-| `barChartInstance` | Chart.js bar chart instance (updated in-place) |
-| `editingId` | ID of the transaction currently being edited in the modal |
+| `pieChartInstance` | Chart.js doughnut instance (updated in-place, never recreated) |
+| `barChartInstance` | Chart.js bar chart instance (updated in-place, never recreated) |
+| `editingId` | ID of the transaction currently open in the edit modal |
 | `searchQuery` | Current search string — applied on top of `activeFilter` |
+| `customCategories` | `{income: [], expense: []}` — user-added categories, loaded from `localStorage` |
+| `budgets` | `{[category]: amount}` — monthly spending limits per expense category, loaded from `localStorage` |
 
-### Key functions
+### Global state — CSV/Excel import
+| Variable | Description |
+|---|---|
+| `importAllRows` | All parsed rows from the uploaded file (never filtered) |
+| `importHeaders` | Column name array from the detected header row (may include empty strings for blank cols) |
+| `importRawRows` | Data rows after the header row, non-empty only |
+| `importHeaderRowIdx` | Detected (or user-overridden) header row index into `importAllRows` |
+| `importDetectedMeta` | `{name, account, iban, bank}` extracted from rows above the header |
+| `importAmtMode` | `"two"` (separate Debit/Credit cols) or `"one"` (single Amount col) |
+| `importReviewRows` | Processed rows shown in the Step 2 review table |
+| `importSkippedBalance` | Count of Opening/Closing Balance rows auto-skipped during processing |
+
+### Key functions — core app
 | Function | Description |
 |---|---|
 | `loadTransactions()` | async — fetches `/api/transactions`, populates `transactions` |
 | `renderAll()` | Calls renderTable, renderSummary, renderChart, renderDashboard, renderTrends |
-| `getFiltered()` | Returns `transactions` filtered by `activeFilter` then `searchQuery` |
-| `renderFilter()` | Rebuilds month dropdown from unique months in data |
-| `renderDashboard()` | Current-month summary cards, top categories, recent transactions |
+| `getFiltered()` | Returns `transactions` filtered by `activeFilter`/custom range then `searchQuery` |
+| `renderFilter()` | Rebuilds month dropdown from unique months in data; adds "Custom Range…" option |
+| `handleFilter()` | Shows/hides custom date inputs when `activeFilter === "custom"` |
+| `handleCustomDate()` | Updates `customDateFrom`/`customDateTo`, calls `updateFilterBadge` + `renderAll` |
+| `renderDashboard()` | Current-month summary cards, budget-aware spending list, last 5 transactions |
 | `renderTrends()` | Grouped bar chart — last 6 months income vs expenses |
-| `renderSummary(list)` | Updates the 3 summary cards on the Transactions tab |
-| `renderChart(list)` | Updates the doughnut chart and its custom legend |
 | `switchTab(tab)` | Shows/hides views, toggles tab active state, shows/hides Export button |
-| `toggleDarkMode()` | Toggles `body.dark`, updates both charts, saves to localStorage |
-| `initTheme()` | Reads `pf_dark` from localStorage on page load |
+| `toggleDarkMode()` | Toggles `body.dark`, updates both chart border/grid colors, saves to `localStorage` |
 | `handleAdd(e)` | POST → reload → render |
-| `handleEdit(id)` | Opens modal pre-filled with transaction data |
 | `saveEdit()` | PUT → close modal → reload → render |
 | `handleDelete(id)` | DELETE → reload → render |
-| `handleFilter()` | Updates `activeFilter`, re-renders |
-| `handleSearch()` | Updates `searchQuery`, re-renders |
 | `exportCSV()` | Downloads currently filtered transactions as `.csv` |
 
-### Tab / view structure
+### Key functions — categories & budgets
+| Function | Description |
+|---|---|
+| `getCategoryList(type)` | Returns built-in + custom categories for `"income"` or `"expense"` |
+| `loadCustomCategories()` | Reads `pf_custom_cats` from localStorage |
+| `saveCustomCategories()` | Writes `customCategories` to `pf_custom_cats` |
+| `openCategoriesModal()` | Renders and opens the Manage Categories modal |
+| `addCustomCategory(type)` | Adds a new category, saves, refreshes dropdowns |
+| `removeCustomCategory(type, name)` | Removes a custom category, saves, refreshes dropdowns |
+| `loadBudgets()` | Reads `pf_budgets` from localStorage |
+| `saveBudgets()` | Writes `budgets` to `pf_budgets` |
+| `openBudgetsModal()` | Renders and opens the Monthly Budgets modal |
+| `saveBudgetInputs()` | Reads modal inputs, updates `budgets`, saves, re-renders dashboard |
+
+### Key functions — CSV/Excel import
+| Function | Description |
+|---|---|
+| `scoreHeaderRow(row)` | Returns a keyword-density score for a row; narration/particulars=3pts, debit/credit/date/description=2pts, amount/balance=1pt |
+| `extractMetadata(allRows, headerIdx)` | Scans rows 0–headerIdx for name (alphabetic cell), account number (digit pattern near "account" label), IBAN (PK… pattern), bank (known list) |
+| `applyHeaderRow(idx)` | Sets `importHeaders` and `importRawRows` from `importAllRows[idx]` |
+| `initImportRows(allRows, filename)` | Scores first 30 rows, picks best as header, runs metadata extraction, calls `renderColMapping` |
+| `renderDetectBannerHTML()` | Returns HTML for the metadata info card + green "detected at row N" banner + row picker toggle |
+| `renderHeaderPickerHTML()` | Returns HTML for the scrollable row-picker table (first 30 rows with radio buttons) |
+| `selectHeaderRow(idx)` | User picked a different header row — calls `applyHeaderRow` + re-renders mapping section |
+| `autoDetectCols(headers)` | Keyword-matches headers to return `{date, desc, debit, credit, amount}` column indices |
+| `proceedToReview()` | Validates column picks, processes all rows (parse date/amount, skip balance rows, flag, categorize, dupe-check), builds `importReviewRows`, advances to Step 2 |
+| `executeImport()` | POSTs selected rows to `/api/transactions/bulk`, then reloads and re-renders |
+
+---
+
+## Import pipeline (CSV/Excel)
+
+```
+File selected
+  └─ .xlsx/.xls  → processExcelBuffer (SheetJS, cellDates:true, Date→ISO string)
+  └─ .csv/.txt   → parseCSVText (custom parser, handles quoted fields with commas)
+       │
+       ▼
+initImportRows(allRows, filename)
+  ├─ scoreHeaderRow on first 30 rows → pick highest score as headerIdx
+  ├─ extractMetadata(allRows, headerIdx) → importDetectedMeta
+  └─ applyHeaderRow(headerIdx) → importHeaders, importRawRows
+
+Step 1 UI (renderColMapping)
+  ├─ Metadata info card (bank, name, account, IBAN)
+  ├─ Header detection banner + "Wrong? Change it" picker
+  ├─ CSV preview table (first 3 data rows)
+  └─ Column mapping dropdowns (pre-filled via autoDetectCols)
+
+User clicks Next → proceedToReview()
+  ├─ Skip rows matching /opening balance|closing balance|brought forward/i
+  ├─ Parse date (parseImportDate) and amount (parseImportAmt)
+  ├─ Determine type from debit/credit columns or sign of amount
+  ├─ isFlaggedDesc → status "flagged" (ATM, IBFT, transfer, service charge, etc.)
+  ├─ isImportDupe → status "dupe" (same date + amount ±0.01 + description first 120 chars)
+  └─ guessCategory → Pakistani keyword rules (LESCO, Daraz, PSO, Payoneer, etc.)
+
+Step 2 UI (renderReviewTable)
+  ├─ Per-row type/category override selects
+  ├─ Status badges: ✓ ok / ⚠ Review / Duplicate
+  └─ Summary bar: selected count, income, expense, flagged, dupes, skipped balance rows
+
+Import → executeImport() → POST /api/transactions/bulk → reload → render
+```
+
+---
+
+## Tab / view structure
 ```
 header  (title · subtitle · 🌙 dark toggle · Export CSV button)
 nav.tab-bar  (Dashboard | Transactions)
 main
-  #view-dashboard   (always shows current month — not affected by activeFilter)
+  #view-dashboard   — always shows current month, NOT affected by activeFilter
     .summary-grid         Income / Expenses / Net Balance (this month)
     .dash-bottom-grid
-      Top Spending Categories   (progress bars, top 4 expense categories)
-      Recent Transactions       (last 5, all time)
-    Monthly Trends card         (grouped bar chart, last 6 months)
+      Spending & Budgets card  (budget progress bars + ⚙ Set Budgets button)
+      Recent Transactions      (last 5, all time)
+    Monthly Trends card        (grouped bar chart, last 6 months)
 
-  #view-transactions  (respects activeFilter + searchQuery)
+  #view-transactions  — respects activeFilter + searchQuery
     .summary-grid         Income / Expenses / Net Balance (filtered)
-    Add Transaction form
-    .filter-bar           Month dropdown + Search input
+    .card  Add Transaction form  +  [Import CSV] button in card header
+             Category field has a ⚙ gear button → opens Manage Categories modal
+    .filter-bar           Month dropdown (+ Custom Range date inputs) + Search input
     .bottom-grid
       Transactions table  (Edit + Delete buttons per row)
-      Doughnut chart      (expenses by category, with custom legend)
+      Doughnut chart      (expenses by category, custom legend)
 
-modal-backdrop  (Edit Transaction modal, shown on demand)
+modal-backdrop  #editModal         (Edit Transaction — pre-filled, PUT on save)
+modal-backdrop  #importModal       (2-step: Map Columns → Review & Import)
+modal-backdrop  #categoriesModal   (Manage Categories — add/remove custom income & expense categories)
+modal-backdrop  #budgetsModal      (Monthly Budgets — set Rs limit per expense category)
 ```
 
-## Features — Phase 1 (complete)
-1. **Add transactions** — amount, type (income/expense), category, date, optional note
-2. **Summary cards** — Total Income, Total Expenses, Net Balance (color-coded)
-3. **Doughnut chart** — expenses by category with custom legend and percentages
-4. **Month filter** — defaults to current month; "All Time" option; auto-populates from data
-5. **CSV export** — respects active filter; named `transactions_<Month>_<Year>.csv` or `transactions_all.csv`
-
-## Features — Phase 2 (all complete)
-| # | Feature | Status |
-|---|---------|--------|
-| 1 | Dashboard tab — current month overview, top categories, recent transactions | Done |
-| 2 | Edit transactions — modal with pre-filled fields, PUT endpoint | Done |
-| 3 | Search & text filter — real-time filter by note/category, works with month filter | Done |
-| 4 | Dark mode — CSS variable system, toggle in header, persisted to localStorage | Done |
-| 5 | Mobile responsiveness — CSS media queries, responsive at 768px and 480px | Done |
-| 6 | Monthly trends bar chart — last 6 months income vs expenses on Dashboard | Done |
+---
 
 ## Design decisions & constraints
-- **Tab-based SPA** — Dashboard and Transactions are two views in one `index.html`, no page reloads
+- **Single-file frontend** — all HTML, CSS, and JS in `index.html`; no bundler, no framework
 - **Dashboard always shows current month** — independent of the Transactions tab filter
-- **CSS variable system** — all colors are variables; dark mode is a single class toggle on `body`
-- **Dark mode persisted** — stored in `localStorage` under key `pf_dark`
-- **No user accounts** — single-user local app, no login
-- **No recurring transactions**, no budget alerts, no multi-currency
-- **localStorage not used for data** — only used for UI preferences (dark mode)
-- **Chart borders** — pie chart segment borders use `--bg-card` variable so they look correct in both light and dark mode
-- **Bar chart colors** — income bars are green (`#68d391`), expense bars are red (`#fc8181`), fixed regardless of theme
-- Month filter dropdown is **auto-populated** — no hardcoded months
-- Export CSV button is **only visible on the Transactions tab**
-- Edit modal closes when clicking the backdrop or Cancel; shows an alert if the PUT request fails
-- **Responsive breakpoints** — `@media (max-width: 768px)`: grids collapse to 1 col, form reflows to 2 cols, filter bar wraps, header subtitle hidden; `@media (max-width: 480px)`: summary cards stack to 1 col, form fully single-col, modal grid collapses
+- **Charts updated in-place** — `pieChartInstance` and `barChartInstance` are updated via `.data` mutation + `.update()`, never destroyed and recreated
+- **Dark mode** — single `body.dark` class toggle; both chart instances update their border/grid colors manually in `toggleDarkMode()`
+- **Custom date range** — when `activeFilter === "custom"`, `getFiltered()` uses `customDateFrom`/`customDateTo` instead of month matching; `exportCSV()` has an explicit `"custom"` branch for the filename
+- **Budget display logic** — `renderDashboard()` shows budgeted categories first (sorted by % used descending), then fills remaining slots (up to 4 total) with top spenders that have no budget. Bar color: green <70%, orange 70–90%, red ≥90%, OVER badge >100%
+- **Custom categories** — stored in `localStorage` under `pf_custom_cats`; `getCategoryList(type)` always returns built-in + custom so all dropdowns (add form, edit modal, import review) stay consistent. `handleEdit()` adds a deleted custom category back to the dropdown if an existing transaction still uses it
+- **Import: column indices preserve blanks** — `importHeaders` keeps empty strings for blank columns so `row[colIdx]` always maps correctly; only `visIdx` (filtered) is used for dropdowns and preview
+- **Import: best-match header detection** — picks the highest-scoring row across first 30 rows, not first-match; minimum useful score is ~2
+- **Import: dupe detection** — date + amount (within ±0.01) + first 120 chars of description; dupes are unchecked by default but still visible in review
+- **Bulk insert** — server uses `INSERT OR IGNORE` as a second dupe guard; client-side dupe detection is UX only
+- **localStorage keys** — `pf_dark` (dark mode), `pf_custom_cats` (custom categories), `pf_budgets` (budget limits); all financial data is in SQLite
 
 ## Categories
+Built-in categories (cannot be deleted). Users can add custom categories via ⚙ in the Add Transaction form.
+
 | Income        | Expense       |
 |---------------|---------------|
 | Salary        | Food          |
@@ -164,43 +230,30 @@ modal-backdrop  (Edit Transaction modal, shown on demand)
 |               | Shopping      |
 |               | Other         |
 
+---
+
 ## GitHub & Deployment
 
-- **GitHub username:** `mustafanoman128`
-- **Target repo:** `https://github.com/mustafanoman128/personal-finance`
-- **Live demo URL (once deployed):** `https://mustafanoman128.github.io/personal-finance/demo.html`
+- **Repo:** `https://github.com/mustafanoman128/personal-finance`
+- **Live demo:** `https://mustafanoman128.github.io/personal-finance/demo.html`
 
 ### demo.html
-- Located at `C:\Personal Finance\demo.html`
-- Functionally identical to `index.html` but uses `localStorage` instead of fetch/SQLite
-- `STORAGE_KEY = "pf_demo_transactions"`
-- All operations are synchronous (no async/await, no fetch calls)
-- Has a purple demo banner at the top linking to the GitHub repo
-- Designed to be hosted on GitHub Pages (static, no server needed)
+Functionally mirrors `index.html` but uses `localStorage` (key: `pf_demo_transactions`) instead of fetch/SQLite. All operations are synchronous — no `async`/`await`, no `fetch`. Has a purple banner linking to the repo. Hosted on GitHub Pages — no server needed.
 
-### Deployment status
-- [x] demo.html created
-- [x] README.md updated with Live Demo section and Phase 2 features
-- [x] Git installed (v2.54.0)
-- [x] Repo pushed to GitHub — https://github.com/mustafanoman128/personal-finance
-- [x] GitHub Pages enabled — live at https://mustafanoman128.github.io/personal-finance/demo.html
+`demo.html` is kept in full feature parity with `index.html`: it includes bank statement import (using localStorage instead of POST), PKR currency, custom date range, custom categories, and monthly budgets. When adding features to `index.html`, port them to `demo.html` replacing any fetch/async patterns with synchronous localStorage equivalents.
 
-### Git workflow (already set up)
-Git is installed (v2.54.0), repo is initialized, remote is set. To push future changes:
+### Git workflow
 ```powershell
-cd "C:\Personal Finance"
 git add <files>
 git commit -m "your message"
 git push
 ```
-GitHub Pages auto-deploys on push — demo is live within ~1 minute.
+GitHub Pages auto-deploys on push (~1 minute).
 
 ---
 
 ## Possible future extensions
-- Budget limits per category (with progress bar warnings)
+- Spending trend analysis — compare this month vs. 3-month average per category, flag outliers
 - Recurring / scheduled transactions
 - Password protection
 - Multi-month comparison view
-- Transaction tags / custom categories
-- Data import from CSV

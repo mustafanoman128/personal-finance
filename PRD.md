@@ -1,8 +1,8 @@
 # Product Requirements Document
 ## Personal Finance Web App
 
-**Version:** 2.1 (Final)
-**Date:** 2026-05-08
+**Version:** 4.0 (Final)
+**Date:** 2026-05-18
 **Status:** Complete
 
 ---
@@ -40,6 +40,7 @@ A full-stack, browser-based personal finance tracker that lets a user log income
 | Styling   | CSS3 with custom properties (variables) |
 | Logic     | Vanilla JavaScript (ES6+)               |
 | Charts    | Chart.js 4.4.0 (CDN)                    |
+| Excel     | SheetJS xlsx 0.18.5 (CDN)              |
 | Backend   | Node.js v25 + Express v5                |
 | Database  | SQLite via better-sqlite3               |
 | Files     | Single `index.html` + `server.js`       |
@@ -135,7 +136,63 @@ A full-stack, browser-based personal finance tracker that lets a user log income
 
 ---
 
-## 7. Data Model
+## 7. Features — Phase 3 (Complete)
+
+### 7.1 Bank Statement Import (CSV & Excel)
+- Accepts `.csv`, `.txt`, `.xlsx`, `.xls` files
+- **Intelligent header detection** — scores the first 30 rows by banking keyword density (narration, debit, credit, date, etc.) and picks the highest-scoring row; works for banks that embed metadata above the actual header (UBL, HBL, MCB, Meezan, Bank Alfalah, etc.)
+- **Account metadata extraction** — parses rows above the header for account holder name, account number, IBAN (PK… pattern), and bank name; displayed in an info card so the user can confirm they uploaded the right file
+- **Header row verification** — shows "Header detected at row N" banner with a "Wrong? Change it" link that opens a scrollable row-picker for manual override; re-runs column auto-detection on selection
+- **Column mapping** — auto-detects Date, Description, Debit, Credit, and Amount columns by keyword matching; user can override via dropdowns; supports both Separate Debit/Credit mode and Single Amount mode
+- **Opening/Closing Balance rows** — automatically skipped; count shown in the review summary bar
+- **Step 2 review table** — shows all detected transactions with checkboxes, per-row Type and Category selects, and status badges (✓ OK / ⚠ Review / Duplicate)
+- **Auto-categorization** — keyword rules for Pakistani merchants and services across all expense and income categories (e.g. LESCO → Housing, PSO → Transport, Payoneer → Freelance)
+- **Flagged transactions** — ATM withdrawals, IBFT, CDM, RTGS, service charges, withholding tax, and other ambiguous transaction types are flagged for user review
+- **Duplicate detection** — client-side check against existing transactions: same date + amount (±0.01) + first 120 chars of description; duplicates are unchecked by default but remain visible
+- **Bulk import** — confirmed rows are sent in a single POST to `/api/transactions/bulk`; server uses `INSERT OR IGNORE` as a second duplicate guard
+
+---
+
+## 7. Features — Phase 4 (Complete)
+
+### 7.1 PKR Currency
+- All amounts formatted as `Rs` with thousands separators (e.g. `Rs 12,500.00`)
+- Single `fmt()` function is the sole formatting point — charts, cards, tables, and legends all call it
+- Applied identically in both `index.html` and `demo.html`
+
+### 7.2 Custom Date Range Filter
+- "Custom Range…" option added to the month filter dropdown
+- Selecting it reveals From / To date inputs inline in the filter bar
+- `getFiltered()` applies the date range instead of month matching when `activeFilter === "custom"`
+- Works simultaneously with the search filter
+- CSV export filename handles the `"custom"` filter case
+- Responsive: date inputs stack neatly on mobile
+
+### 7.3 Custom Categories
+- ⚙ gear button next to the Category `<select>` in the Add Transaction form opens a Manage Categories modal
+- Modal lists built-in categories (read-only) and custom categories (with × remove button) for both income and expense
+- User types a name and clicks + Add; duplicate names (case-insensitive) are rejected
+- Custom categories appear in all dropdowns: Add form, Edit modal, Import review table
+- If a custom category is deleted but an existing transaction still uses it, the Edit modal adds it back dynamically to prevent silent data loss
+- Persisted in `localStorage` under `pf_custom_cats`
+
+### 7.4 Monthly Budget Limits
+- ⚙ Set Budgets button in the "Spending & Budgets" Dashboard card header opens a budget modal
+- Modal lists all expense categories (built-in + custom) with a Rs input field each; leave blank to remove a limit
+- Dashboard section renamed from "Top Spending Categories" to "Spending & Budgets"
+- Budgeted categories appear first, sorted by % of budget used (most at-risk at top); unbudgeted top spenders fill remaining slots up to 4 items
+- Progress bar color: green (<70%), orange (70–90%), red (≥90%); OVER badge when spending exceeds limit
+- Sub-line shows `Rs spent of Rs budget` for each budgeted category
+- Budgets persisted in `localStorage` under `pf_budgets`
+
+### 7.5 demo.html Full Feature Parity
+- `demo.html` updated to match all features in `index.html`: bank statement import, PKR currency, custom date range, custom categories, and monthly budgets
+- All fetch/async patterns replaced with synchronous localStorage equivalents
+- `executeImport()` uses localStorage instead of POST to `/api/transactions/bulk`
+
+---
+
+## 8. Data Model
 
 ```json
 {
@@ -150,18 +207,19 @@ A full-stack, browser-based personal finance tracker that lets a user log income
 
 ---
 
-## 8. API Endpoints
+## 9. API Endpoints
 
-| Method | Endpoint                  | Description                    |
-|--------|---------------------------|--------------------------------|
-| GET    | `/api/transactions`       | Return all rows, newest first  |
-| POST   | `/api/transactions`       | Insert a new transaction       |
-| PUT    | `/api/transactions/:id`   | Update an existing transaction |
-| DELETE | `/api/transactions/:id`   | Delete by id                   |
+| Method | Endpoint                    | Description                                       |
+|--------|-----------------------------|---------------------------------------------------|
+| GET    | `/api/transactions`         | Return all rows, newest first                     |
+| POST   | `/api/transactions`         | Insert a new transaction                          |
+| PUT    | `/api/transactions/:id`     | Update an existing transaction                    |
+| DELETE | `/api/transactions/:id`     | Delete by id                                      |
+| POST   | `/api/transactions/bulk`    | Bulk insert array; INSERT OR IGNORE for dupe guard|
 
 ---
 
-## 9. Categories
+## 10. Categories
 
 | Income        | Expense       |
 |---------------|---------------|
@@ -175,7 +233,7 @@ A full-stack, browser-based personal finance tracker that lets a user log income
 
 ---
 
-## 10. UI Layout
+## 11. UI Layout
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -204,7 +262,7 @@ A full-stack, browser-based personal finance tracker that lets a user log income
 
 ---
 
-## 11. Acceptance Criteria
+## 12. Acceptance Criteria
 
 ### Phase 1
 - [x] Add an income or expense transaction and see it appear immediately
@@ -235,11 +293,42 @@ A full-stack, browser-based personal finance tracker that lets a user log income
 
 ---
 
-## 12. Possible Future Extensions
+### Phase 3
+- [x] CSV and Excel (.xlsx) files upload and parse correctly
+- [x] Header row is auto-detected for statements with metadata rows above headers (UBL, HBL confirmed)
+- [x] Metadata info card shows detected name, bank, account number, and IBAN
+- [x] User can override the detected header row via the row picker
+- [x] Column mapping dropdowns are pre-filled correctly for Date, Description, Debit, Credit
+- [x] Opening Balance and Closing Balance rows are skipped; count shown in review
+- [x] Review step shows correct date, description, amount, inferred type, and guessed category
+- [x] Flagged rows (ATM, IBFT, service charges, etc.) show ⚠ Review badge
+- [x] Duplicate rows are unchecked by default and show Duplicate badge
+- [x] User can change type and category per row before importing
+- [x] Import button reflects selected count and is disabled when none selected
+- [x] Bulk import persists to SQLite; duplicate rows are silently ignored server-side
+- [x] All views update immediately after import completes
 
-- Budget limits per category with progress bar warnings
+### Phase 4
+- [x] All amounts display as `Rs` with thousands separators across cards, charts, tables, and export
+- [x] "Custom Range…" option in month filter reveals From/To date inputs
+- [x] Custom date range filters all views and works simultaneously with search
+- [x] CSV export produces a valid filename when custom range is active
+- [x] ⚙ gear button in the Add Transaction form opens the Manage Categories modal
+- [x] User can add a custom income or expense category; duplicate names are rejected
+- [x] User can remove a custom category; existing transactions using that category are not corrupted
+- [x] Custom categories appear in Add form, Edit modal, and Import review table
+- [x] ⚙ Set Budgets button on the Dashboard opens the Monthly Budgets modal
+- [x] User can set or clear a Rs limit for any expense category
+- [x] Dashboard shows budgeted categories first, sorted by % used descending
+- [x] Progress bar changes color at 70% (orange) and 90% (red); OVER badge appears above 100%
+- [x] Budget and category data persist across page reloads
+- [x] demo.html includes all Phase 1–4 features using localStorage
+
+---
+
+## 14. Possible Future Extensions
+
+- Spending trend analysis — compare this month vs. 3-month average per category, flag outliers
 - Recurring / scheduled transactions
 - Password protection
-- Transaction tags / custom categories
-- Data import from CSV
 - Multi-month comparison view
