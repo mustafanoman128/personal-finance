@@ -37,6 +37,13 @@
       --amount-income:   #276749;
       --amount-expense:  #c53030;
       --cat-bar-bg:      #e2e8f0;
+
+      --bar-ok:          #48bb78;
+      --bar-warn:        #ed8936;
+      --bar-danger:      #e53e3e;
+      --pct-ok:          #38a169;
+      --pct-warn:        #c05621;
+      --pct-danger:      #c53030;
     }
 
     /* ── CSS Variables — Dark Mode ── */
@@ -69,6 +76,13 @@
       --amount-income:   #68d391;
       --amount-expense:  #fc8181;
       --cat-bar-bg:      #2d3748;
+
+      --bar-ok:          #68d391;
+      --bar-warn:        #f6ad55;
+      --bar-danger:      #fc8181;
+      --pct-ok:          #68d391;
+      --pct-warn:        #f6ad55;
+      --pct-danger:      #fc8181;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -93,40 +107,43 @@
 
     /* ── Header ── */
     header {
-      background: #1a1a2e;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 55%, #0f3460 100%);
       color: #fff;
-      padding: 18px 32px;
+      padding: 14px 32px;
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
+      box-shadow: 0 2px 24px rgba(0,0,0,0.28);
     }
-    header h1 { font-size: 1.4rem; font-weight: 600; letter-spacing: 0.5px; flex: 1; }
-    header .subtitle { font-size: 0.85rem; color: #a0aec0; white-space: nowrap; }
+    .header-logo { font-size: 1.7rem; line-height: 1; flex-shrink: 0; }
+    .header-title-group { flex: 1; display: flex; flex-direction: column; gap: 1px; }
+    header h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.3px; }
+    header .subtitle { font-size: 0.78rem; color: rgba(255,255,255,0.45); white-space: nowrap; }
     .btn-theme {
       padding: 7px 13px;
       background: transparent;
       color: #fff;
-      border: 1.5px solid rgba(255,255,255,0.35);
+      border: 1.5px solid rgba(255,255,255,0.28);
       border-radius: 8px;
       font-size: 1rem;
       cursor: pointer;
-      transition: background 0.15s;
+      transition: background 0.15s, border-color 0.15s;
       white-space: nowrap;
     }
-    .btn-theme:hover { background: rgba(255,255,255,0.12); }
+    .btn-theme:hover { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.5); }
     .btn-export {
-      padding: 8px 18px;
-      background: transparent;
+      padding: 7px 16px;
+      background: rgba(255,255,255,0.1);
       color: #fff;
-      border: 1.5px solid rgba(255,255,255,0.35);
+      border: 1.5px solid rgba(255,255,255,0.28);
       border-radius: 8px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
       transition: background 0.15s, border-color 0.15s;
       white-space: nowrap;
     }
-    .btn-export:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.6); }
+    .btn-export:hover { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.6); }
 
     /* ── Tab bar ── */
     .tab-bar {
@@ -141,15 +158,19 @@
       background: transparent;
       border: none;
       border-bottom: 3px solid transparent;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 500;
       color: var(--text-muted);
       cursor: pointer;
-      transition: color 0.15s, border-color 0.15s;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
       margin-bottom: -1px;
+      border-radius: 8px 8px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
-    .tab:hover { color: var(--text); }
-    .tab.active { color: #667eea; border-bottom-color: #667eea; font-weight: 600; }
+    .tab:hover { color: var(--text); background: var(--bg-hover); }
+    .tab.active { color: #667eea; border-bottom-color: #667eea; font-weight: 600; background: rgba(102,126,234,0.07); }
 
     /* ── Main layout ── */
     main { max-width: 1100px; margin: 32px auto; padding: 0 24px; }
@@ -158,27 +179,32 @@
     /* ── Card shell ── */
     .card {
       background: var(--bg-card);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 24px;
-      box-shadow: 0 1px 4px var(--shadow);
-      transition: background 0.2s;
+      box-shadow: 0 1px 6px var(--shadow);
+      transition: background 0.2s, box-shadow 0.2s;
     }
-    .card h2 { font-size: 1rem; font-weight: 600; margin-bottom: 16px; color: var(--text); }
+    .card:hover { box-shadow: 0 4px 22px var(--shadow); }
+    .card h2 { font-size: 0.97rem; font-weight: 700; margin-bottom: 16px; color: var(--text); letter-spacing: -0.2px; }
 
     /* ── Summary Cards ── */
     .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
     .summary-card {
-      border-radius: 12px;
-      padding: 20px 24px;
+      border-radius: 14px;
+      padding: 22px 24px;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      box-shadow: 0 1px 4px var(--shadow);
-      transition: background 0.2s;
+      box-shadow: 0 2px 8px var(--shadow);
+      transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
+      position: relative;
+      overflow: hidden;
     }
-    .summary-card .label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.75; }
-    .summary-card .amount { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.5px; }
-    .summary-card .sub { font-size: 0.78rem; opacity: 0.65; }
+    .summary-card:hover { box-shadow: 0 6px 28px var(--shadow); transform: translateY(-2px); }
+    .summary-card .label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; opacity: 0.8; }
+    .summary-card .amount { font-size: 1.85rem; font-weight: 600; letter-spacing: -0.5px; line-height: 1.1; }
+    .summary-card .sub { font-size: 0.78rem; opacity: 0.6; margin-top: 2px; }
+    .summary-card-icon { position: absolute; bottom: -4px; right: 12px; font-size: 3rem; opacity: 0.12; line-height: 1; pointer-events: none; }
     .card-income      { background: var(--card-income-bg);    color: var(--card-income-text); }
     .card-expense     { background: var(--card-expense-bg);   color: var(--card-expense-text); }
     .card-balance-pos { background: var(--card-bal-pos-bg);   color: var(--card-bal-pos-text); }
@@ -193,17 +219,17 @@
     .cat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
     .cat-left { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; color: var(--text-muted); }
     .cat-amount { font-size: 0.875rem; font-weight: 600; color: var(--text); }
-    .cat-bar-bg { height: 8px; background: var(--cat-bar-bg); border-radius: 4px; overflow: hidden; transition: background 0.2s; }
-    .cat-bar-fill { height: 100%; border-radius: 4px; transition: width 0.4s ease; }
-    .bar-ok     { background: #48bb78; }
-    .bar-warn   { background: #ed8936; }
-    .bar-danger { background: #e53e3e; }
+    .cat-bar-bg { height: 10px; background: var(--cat-bar-bg); border-radius: 6px; overflow: hidden; transition: background 0.2s; }
+    .cat-bar-fill { height: 100%; border-radius: 6px; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+    .bar-ok     { background: var(--bar-ok); }
+    .bar-warn   { background: var(--bar-warn); }
+    .bar-danger { background: var(--bar-danger); }
     .cat-budget-line { font-size: 0.75rem; color: var(--text-faint); margin-top: 5px; }
-    .budget-over-badge { display: inline-block; font-size: 0.68rem; font-weight: 700; color: #fff; background: #e53e3e; padding: 1px 6px; border-radius: 999px; letter-spacing: 0.3px; margin-left: 6px; vertical-align: middle; }
+    .budget-over-badge { display: inline-block; font-size: 0.68rem; font-weight: 700; color: #fff; background: var(--bar-danger); padding: 1px 6px; border-radius: 999px; letter-spacing: 0.3px; margin-left: 6px; vertical-align: middle; }
     .cat-pct { font-size: 0.78rem; font-weight: 700; }
-    .pct-ok     { color: #38a169; }
-    .pct-warn   { color: #c05621; }
-    .pct-danger { color: #c53030; }
+    .pct-ok     { color: var(--pct-ok); }
+    .pct-warn   { color: var(--pct-warn); }
+    .pct-danger { color: var(--pct-danger); }
     .btn-set-budgets { padding: 5px 12px; background: transparent; color: var(--text-muted); border: 1.5px solid var(--border); border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: color 0.15s, border-color 0.15s, background 0.15s; white-space: nowrap; flex-shrink: 0; }
     .btn-set-budgets:hover { color: #667eea; border-color: #667eea; background: rgba(102,126,234,0.06); }
     .budget-modal-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 12px; }
@@ -249,17 +275,19 @@
     .form-group select:focus { outline: none; border-color: #667eea; }
     .btn-add {
       padding: 9px 20px;
-      background: #667eea;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       color: #fff;
       border: none;
       border-radius: 8px;
       font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s;
+      transition: filter 0.15s, transform 0.15s, box-shadow 0.15s;
       white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(102,126,234,0.35);
     }
-    .btn-add:hover { background: #5a67d8; }
+    .btn-add:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(102,126,234,0.45); }
+    .btn-add:active { transform: translateY(0); box-shadow: 0 1px 4px rgba(102,126,234,0.3); }
 
     /* ── Filter bar ── */
     .filter-bar {
@@ -304,10 +332,10 @@
     .filter-period-badge { margin-left: auto; font-size: 0.78rem; color: var(--text-faint); }
     .search-wrap { position: relative; display: flex; align-items: center; }
     .search-wrap input {
-      padding: 7px 32px 7px 12px;
+      padding: 7px 32px 7px 30px;
       border: 1.5px solid var(--border);
       border-radius: 8px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--text);
       background: var(--bg-input);
       width: 220px;
@@ -346,37 +374,40 @@
     tbody tr:hover { background: var(--bg-hover); }
     tbody td { padding: 11px 14px; }
 
-    .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+    .badge { display: inline-flex; align-items: center; gap: 3px; padding: 3px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
     .badge-income  { background: var(--badge-income-bg);  color: var(--badge-income-text); }
-    .badge-expense { background: var(--badge-expense-bg); color: var(--badge-expense-text); }
-    .amount-income  { color: var(--amount-income);  font-weight: 600; }
-    .amount-expense { color: var(--amount-expense); font-weight: 600; }
+    .badge-expense { background: transparent; color: var(--badge-expense-text); padding-left: 2px; padding-right: 2px; }
+    .amount-income  { color: var(--amount-income);  font-weight: 700; }
+    .amount-expense { color: var(--amount-expense); font-weight: 700; }
 
     .btn-delete {
-      padding: 4px 12px;
+      padding: 4px 11px;
       background: transparent;
       color: #e53e3e;
-      border: 1.5px solid #e53e3e;
-      border-radius: 6px;
-      font-size: 0.75rem;
+      border: 1.5px solid rgba(229,62,62,0.5);
+      border-radius: 7px;
+      font-size: 0.73rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s;
     }
-    .btn-delete:hover { background: #e53e3e; color: #fff; }
+    .btn-delete:hover { background: #e53e3e; color: #fff; border-color: #e53e3e; transform: translateY(-1px); }
     .btn-edit {
-      padding: 4px 12px;
+      padding: 4px 11px;
       background: transparent;
       color: #667eea;
-      border: 1.5px solid #667eea;
-      border-radius: 6px;
-      font-size: 0.75rem;
+      border: 1.5px solid rgba(102,126,234,0.5);
+      border-radius: 7px;
+      font-size: 0.73rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s;
-      margin-right: 6px;
+      margin-right: 5px;
     }
-    .btn-edit:hover { background: #667eea; color: #fff; }
+    .btn-edit:hover { background: #667eea; color: #fff; border-color: #667eea; transform: translateY(-1px); }
+
+    /* category icon */
+    .cat-icon { font-size: 0.9rem; line-height: 1; }
 
     /* ── Bottom two-column layout ── */
     .bottom-grid { display: grid; grid-template-columns: 1fr 380px; gap: 24px; align-items: start; }
@@ -432,16 +463,18 @@
     .btn-cancel:hover { background: var(--bg-hover); }
     .btn-save {
       padding: 9px 24px;
-      background: #667eea;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       color: #fff;
       border: none;
       border-radius: 8px;
       font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s;
+      transition: filter 0.15s, transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 2px 8px rgba(102,126,234,0.35);
     }
-    .btn-save:hover { background: #5a67d8; }
+    .btn-save:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(102,126,234,0.45); }
+    .btn-save:active { transform: translateY(0); }
 
     /* ── CSV Import ── */
     .card-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
@@ -605,11 +638,12 @@
     }
     .cat-add-row input:focus { outline: none; border-color: #667eea; }
     .btn-cat-add {
-      padding: 8px 16px; background: #667eea; color: #fff; border: none;
+      padding: 8px 16px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; border: none;
       border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
-      transition: background 0.15s; white-space: nowrap;
+      transition: filter 0.15s, transform 0.15s; white-space: nowrap;
     }
-    .btn-cat-add:hover { background: #5a67d8; }
+    .btn-cat-add:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn-cat-add:active { transform: translateY(0); }
 
     /* ── Responsive ── */
     @media (max-width: 768px) {
@@ -653,6 +687,95 @@
       .modal-grid { grid-template-columns: 1fr; }
       .modal-grid .full { grid-column: auto; }
     }
+
+    /* ── Search icon ── */
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      font-size: 0.8rem;
+      opacity: 0.4;
+      pointer-events: none;
+      line-height: 1;
+      z-index: 1;
+    }
+
+    /* ── Empty state polish ── */
+    .empty-state {
+      text-align: center;
+      padding: 44px 0 36px;
+      color: var(--text-faint);
+      font-size: 0.88rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .empty-state-icon { font-size: 2.4rem; opacity: 0.35; }
+    .empty-state-msg  { font-size: 0.88rem; color: var(--text-faint); }
+
+    /* ── Fade-in rows ── */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .recent-item { animation: fadeInUp 0.25s ease both; }
+    .cat-item    { animation: fadeInUp 0.25s ease both; }
+
+    /* ── Scrollbar polish (webkit) ── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
+
+    /* ── Card section heading with accent ── */
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-faint);
+      margin-bottom: 10px;
+    }
+
+    /* ── Import CSV button polish ── */
+    .btn-import-csv {
+      padding: 6px 14px;
+      background: transparent;
+      color: #667eea;
+      border: 1.5px solid rgba(102,126,234,0.5);
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .btn-import-csv:hover { background: #667eea; color: #fff; border-color: #667eea; transform: translateY(-1px); }
+
+    /* ── Recent item icon circle ── */
+    .recent-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .recent-icon-income  { }
+    .recent-icon-expense { }
+
+    /* ── Table amount column right-aligned ── */
+    tbody td.td-amount { text-align: right; white-space: nowrap; }
+    tbody td.td-actions { text-align: right; white-space: nowrap; }
+
+    /* ── Form focus ring ── */
+    .form-group input:focus,
+    .form-group select:focus,
+    .filter-bar select:focus,
+    .custom-date-range input[type="date"]:focus,
+    .search-wrap input:focus { box-shadow: 0 0 0 3px rgba(102,126,234,0.15); }
   </style>
 </head>
 <body>
@@ -663,16 +786,19 @@
 </div>
 
 <header>
-  <h1>Personal Finance Tracker</h1>
-  <span class="subtitle">Data saved in your browser</span>
+  <span class="header-logo">💰</span>
+  <div class="header-title-group">
+    <h1>Personal Finance Tracker</h1>
+    <span class="subtitle">Data saved in your browser</span>
+  </div>
   <button class="btn-theme" id="btnTheme" onclick="toggleDarkMode()">🌙</button>
-  <button class="btn-export" id="btnExport" onclick="exportCSV()" style="display:none">&#8595; Export CSV</button>
+  <button class="btn-export" id="btnExport" onclick="exportCSV()" style="display:none">⬇ Export CSV</button>
 </header>
 
 <nav class="tab-bar">
   <div class="tab-inner">
-    <button id="tab-dashboard"    class="tab active" onclick="switchTab('dashboard')">Dashboard</button>
-    <button id="tab-transactions" class="tab"        onclick="switchTab('transactions')">Transactions</button>
+    <button id="tab-dashboard"    class="tab active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+    <button id="tab-transactions" class="tab"        onclick="switchTab('transactions')">📋 Transactions</button>
   </div>
 </nav>
 
@@ -686,16 +812,19 @@
         <div class="label">Income This Month</div>
         <div class="amount" id="dashIncome">Rs 0.00</div>
         <div class="sub"   id="dashIncomeCount">0 transactions</div>
+        <span class="summary-card-icon">📈</span>
       </div>
       <div class="summary-card card-expense">
         <div class="label">Spent This Month</div>
         <div class="amount" id="dashExpense">Rs 0.00</div>
         <div class="sub"   id="dashExpenseCount">0 transactions</div>
+        <span class="summary-card-icon">💸</span>
       </div>
       <div class="summary-card card-balance-pos" id="dashBalanceCard">
         <div class="label">Net Balance</div>
         <div class="amount" id="dashBalance">Rs 0.00</div>
         <div class="sub">Income minus expenses</div>
+        <span class="summary-card-icon">⚖️</span>
       </div>
     </div>
 
@@ -730,16 +859,19 @@
         <div class="label">Total Income</div>
         <div class="amount" id="sumIncome">Rs 0.00</div>
         <div class="sub"   id="sumIncomeCount">0 transactions</div>
+        <span class="summary-card-icon">📈</span>
       </div>
       <div class="summary-card card-expense">
         <div class="label">Total Expenses</div>
         <div class="amount" id="sumExpense">Rs 0.00</div>
         <div class="sub"   id="sumExpenseCount">0 transactions</div>
+        <span class="summary-card-icon">💸</span>
       </div>
       <div class="summary-card card-balance-pos" id="balanceCard">
         <div class="label">Net Balance</div>
         <div class="amount" id="sumBalance">Rs 0.00</div>
         <div class="sub"   id="sumBalanceSub">Income minus expenses</div>
+        <span class="summary-card-icon">⚖️</span>
       </div>
     </div>
 
@@ -796,6 +928,7 @@
       <div class="filter-divider"></div>
       <label>Search</label>
       <div class="search-wrap">
+        <span class="search-icon">🔍</span>
         <input type="text" id="searchInput" placeholder="Category or note…" oninput="handleSearch()" />
         <button class="search-clear" id="searchClear" onclick="clearSearch()" title="Clear search">&#x2715;</button>
       </div>
@@ -959,6 +1092,12 @@
   };
   const MONTH_NAMES  = ["January","February","March","April","May","June",
                         "July","August","September","October","November","December"];
+  const CAT_ICONS = {
+    "Salary": "💼", "Freelance": "💻", "Other Income": "💹",
+    "Food": "🍽️", "Transport": "🚗", "Housing": "🏠",
+    "Entertainment": "🎬", "Health": "❤️", "Shopping": "🛍️", "Other": "📌"
+  };
+  function catIcon(cat) { return CAT_ICONS[cat] || "📌"; }
 
   // ── State ──────────────────────────────────────────────
   let transactions     = load();
@@ -977,6 +1116,18 @@
   initTheme();
   document.getElementById("fDate").value = today();
   updateCategories();
+  document.getElementById("txBody").addEventListener("click", e => {
+    const btn = e.target.closest("button[data-id]");
+    if (!btn) return;
+    const id = btn.dataset.id;
+    if (btn.classList.contains("btn-edit"))   handleEdit(id);
+    if (btn.classList.contains("btn-delete")) handleDelete(id);
+  });
+  document.getElementById("categoriesModal").addEventListener("click", e => {
+    const btn = e.target.closest("button.cat-tag-remove");
+    if (!btn) return;
+    removeCustomCategory(btn.dataset.type, btn.dataset.name);
+  });
   renderFilter();
   renderAll();
 
@@ -1001,20 +1152,18 @@
     const isDark = document.body.classList.toggle("dark");
     document.getElementById("btnTheme").textContent = isDark ? "☀️" : "🌙";
     localStorage.setItem("pf_dark", isDark ? "1" : "0");
+    const { gridCol, tickCol, borderCol } = getThemeColors();
     if (pieChartInstance) {
-      const borderCol = isDark ? "#1a1f2e" : "#ffffff";
       pieChartInstance.data.datasets[0].borderColor = borderCol;
       pieChartInstance.update();
     }
     if (barChartInstance) {
-      const gridCol  = isDark ? "#2d3748" : "#e2e8f0";
-      const tickCol  = isDark ? "#8896a8" : "#718096";
-      barChartInstance.options.scales.x.grid.color          = gridCol;
-      barChartInstance.options.scales.y.grid.color          = gridCol;
-      barChartInstance.options.scales.x.ticks.color         = tickCol;
-      barChartInstance.options.scales.y.ticks.color         = tickCol;
-      barChartInstance.options.scales.x.border.color        = gridCol;
-      barChartInstance.options.scales.y.border.color        = gridCol;
+      barChartInstance.options.scales.x.grid.color   = gridCol;
+      barChartInstance.options.scales.y.grid.color   = gridCol;
+      barChartInstance.options.scales.x.ticks.color  = tickCol;
+      barChartInstance.options.scales.y.ticks.color  = tickCol;
+      barChartInstance.options.scales.x.border.color = gridCol;
+      barChartInstance.options.scales.y.border.color = gridCol;
       barChartInstance.update();
     }
   }
@@ -1034,6 +1183,16 @@
   function uid()   { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function fmt(amount)   { const n = parseFloat(amount).toFixed(2); return "Rs " + n.replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
   function fmtDate(iso)  { const [y,m,d] = iso.split("-"); return `${d}/${m}/${y}`; }
+  function esc(s) { return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+  function plural(n, word) { return `${n} ${word}${n !== 1 ? "s" : ""}`; }
+  function getThemeColors() {
+    const dark = document.body.classList.contains("dark");
+    return {
+      gridCol:   dark ? "#2d3748" : "#e2e8f0",
+      tickCol:   dark ? "#8896a8" : "#718096",
+      borderCol: dark ? "#1a1f2e" : "#ffffff"
+    };
+  }
 
   // ── Category dropdowns ─────────────────────────────────
   // ── Custom Categories ──────────────────────────────────
@@ -1062,10 +1221,10 @@
     const cats = getCategoryList("expense");
     document.getElementById("budgetsModalContent").innerHTML = cats.map(cat => `
       <div class="budget-modal-row">
-        <span class="budget-modal-label">${cat}</span>
+        <span class="budget-modal-label">${esc(cat)}</span>
         <div class="budget-modal-input-wrap">
           <span class="budget-modal-prefix">Rs</span>
-          <input type="number" class="budget-modal-input" id="budgetInput_${cat.replace(/\s+/g,'_')}"
+          <input type="number" class="budget-modal-input" id="budgetInput_${esc(cat.replace(/\s+/g,'_'))}"
                  placeholder="No limit" min="1" step="1"
                  value="${budgets[cat] != null ? budgets[cat] : ''}">
         </div>
@@ -1195,27 +1354,26 @@
     sel.value = activeFilter;
     const cdr = document.getElementById("customDateRange");
     if (cdr) cdr.style.display = activeFilter === "custom" ? "flex" : "none";
-    updateFilterBadge();
   }
 
   function updateFilterBadge() {
-    const badge  = document.getElementById("filterBadge");
-    const label  = document.getElementById("txPeriodLabel");
-    const count  = getFiltered().length;
+    const badge = document.getElementById("filterBadge");
+    const label = document.getElementById("txPeriodLabel");
+    const count = getFiltered().length;
     const suffix = searchQuery ? ` matching "${searchQuery}"` : "";
     if (activeFilter === "custom") {
-      const from = customDateFrom ? fmtDate(customDateFrom) : "any";
-      const to   = customDateTo   ? fmtDate(customDateTo)   : "any";
+      const from  = customDateFrom ? fmtDate(customDateFrom) : "any";
+      const to    = customDateTo   ? fmtDate(customDateTo)   : "any";
       const range = `${from} – ${to}`;
-      badge.textContent = `${count} transaction${count !== 1 ? "s" : ""} (${range})${suffix}`;
+      badge.textContent = `${plural(count, "transaction")} (${range})${suffix}`;
       label.textContent = `— ${range}`;
     } else if (activeFilter === "all") {
-      badge.textContent = `${count} transaction${count !== 1 ? "s" : ""}${suffix}`;
+      badge.textContent = `${plural(count, "transaction")}${suffix}`;
       label.textContent = searchQuery ? `— All Time · "${searchQuery}"` : "— All Time";
     } else {
       const [y, mo] = activeFilter.split("-");
-      const name    = `${MONTH_NAMES[parseInt(mo,10)-1]} ${y}`;
-      badge.textContent = `${count} transaction${count !== 1 ? "s" : ""} in ${name}${suffix}`;
+      const name = `${MONTH_NAMES[parseInt(mo,10)-1]} ${y}`;
+      badge.textContent = `${plural(count, "transaction")} in ${name}${suffix}`;
       label.textContent = searchQuery ? `— ${name} · "${searchQuery}"` : `— ${name}`;
     }
   }
@@ -1225,21 +1383,18 @@
     const cdr = document.getElementById("customDateRange");
     cdr.style.display = activeFilter === "custom" ? "flex" : "none";
     if (activeFilter !== "custom") { customDateFrom = ""; customDateTo = ""; }
-    updateFilterBadge();
     renderAll();
   }
 
   function handleCustomDate() {
     customDateFrom = document.getElementById("customFrom").value;
     customDateTo   = document.getElementById("customTo").value;
-    updateFilterBadge();
     renderAll();
   }
 
   function handleSearch() {
     searchQuery = document.getElementById("searchInput").value.trim();
     document.getElementById("searchClear").classList.toggle("visible", searchQuery.length > 0);
-    updateFilterBadge();
     renderAll();
   }
 
@@ -1247,7 +1402,6 @@
     searchQuery = "";
     document.getElementById("searchInput").value = "";
     document.getElementById("searchClear").classList.remove("visible");
-    updateFilterBadge();
     renderAll();
   }
 
@@ -1259,28 +1413,32 @@
     renderChart(list);
     renderDashboard();
     renderTrends();
+    updateFilterBadge();
   }
 
   // ── Dashboard ──────────────────────────────────────────
   function renderDashboard() {
     const cm       = today().slice(0, 7);
     const md       = transactions.filter(t => t.date.slice(0, 7) === cm);
-    const income   = md.filter(t => t.type === "income").reduce((s,t) => s + t.amount, 0);
-    const expense  = md.filter(t => t.type === "expense").reduce((s,t) => s + t.amount, 0);
-    const balance  = income - expense;
-    const [y, mo]  = cm.split("-");
+    const incTx   = md.filter(t => t.type === "income");
+    const expTx   = md.filter(t => t.type === "expense");
+    const income  = incTx.reduce((s,t) => s + t.amount, 0);
+    const expense = expTx.reduce((s,t) => s + t.amount, 0);
+    const balance = income - expense;
+    const [y, mo] = cm.split("-");
 
     document.getElementById("dashIncome").textContent       = fmt(income);
-    document.getElementById("dashIncomeCount").textContent  = `${md.filter(t=>t.type==="income").length} transaction${md.filter(t=>t.type==="income").length!==1?"s":""}`;
+    document.getElementById("dashIncomeCount").textContent  = plural(incTx.length, "transaction");
     document.getElementById("dashExpense").textContent      = fmt(expense);
-    document.getElementById("dashExpenseCount").textContent = `${md.filter(t=>t.type==="expense").length} transaction${md.filter(t=>t.type==="expense").length!==1?"s":""}`;
+    document.getElementById("dashExpenseCount").textContent = plural(expTx.length, "transaction");
     document.getElementById("dashBalance").textContent      = (balance >= 0 ? "+" : "") + fmt(balance);
     document.getElementById("dashBalanceCard").className    = "summary-card " + (balance >= 0 ? "card-balance-pos" : "card-balance-neg");
     document.getElementById("dashMonthLabel").textContent   = `— ${MONTH_NAMES[parseInt(mo,10)-1]} ${y}`;
 
     const totals = {};
-    md.filter(t => t.type === "expense").forEach(t => { totals[t.category] = (totals[t.category]||0) + t.amount; });
+    expTx.forEach(t => { totals[t.category] = (totals[t.category]||0) + t.amount; });
 
+    // Build display list: budgeted categories first (sorted by % used desc), then top spenders
     const budgetedItems = getCategoryList("expense")
       .filter(cat => budgets[cat] != null)
       .map(cat => ({ cat, amt: totals[cat] || 0, budget: budgets[cat] }))
@@ -1298,10 +1456,11 @@
     const dashCat = document.getElementById("dashCategories");
 
     if (displayList.length === 0) {
-      dashCat.innerHTML = `<div class="empty-state">No expenses this month.</div>`;
+      dashCat.innerHTML = `<div class="empty-state"><span class="empty-state-icon">📊</span><span class="empty-state-msg">No expenses this month.</span></div>`;
     } else {
       dashCat.innerHTML = displayList.map((item, i) => {
         const color = CHART_COLORS[i % CHART_COLORS.length];
+        const icon  = catIcon(item.cat);
         if (item.budget != null) {
           const rawPct  = (item.amt / item.budget) * 100;
           const barPct  = Math.min(rawPct, 100).toFixed(1);
@@ -1312,7 +1471,7 @@
           return `
             <div class="cat-item">
               <div class="cat-header">
-                <div class="cat-left"><div class="legend-dot" style="background:${color}"></div><span>${item.cat}</span></div>
+                <div class="cat-left"><span class="cat-icon">${icon}</span><span>${esc(item.cat)}</span></div>
                 <div style="display:flex;align-items:center;gap:6px">
                   <span class="cat-pct ${pctCls}">${pctTxt}%</span>
                   ${isOver ? `<span class="budget-over-badge">OVER</span>` : ""}
@@ -1325,7 +1484,7 @@
           return `
             <div class="cat-item">
               <div class="cat-header">
-                <div class="cat-left"><div class="legend-dot" style="background:${color}"></div><span>${item.cat}</span></div>
+                <div class="cat-left"><span class="cat-icon">${icon}</span><span>${esc(item.cat)}</span></div>
                 <span class="cat-amount">${fmt(item.amt)}</span>
               </div>
               <div class="cat-bar-bg"><div class="cat-bar-fill" style="width:${((item.amt/maxAmt)*100).toFixed(1)}%;background:${color}"></div></div>
@@ -1336,14 +1495,14 @@
 
     const recent = transactions.slice(0, 5);
     document.getElementById("dashRecent").innerHTML = recent.length === 0
-      ? `<div class="empty-state">No transactions yet.</div>`
+      ? `<div class="empty-state"><span class="empty-state-icon">💳</span><span class="empty-state-msg">No transactions yet.</span></div>`
       : recent.map(t => `
           <div class="recent-item">
             <div class="recent-left">
-              <span class="badge badge-${t.type}">${t.type}</span>
+              <div class="recent-icon recent-icon-${t.type}">${catIcon(t.category)}</div>
               <div class="recent-details">
-                <span class="recent-cat">${t.category}</span>
-                ${t.note ? `<span class="recent-note">${t.note}</span>` : ""}
+                <span class="recent-cat">${esc(t.category)}</span>
+                ${t.note ? `<span class="recent-note">${esc(t.note)}</span>` : ""}
               </div>
             </div>
             <div class="recent-right">
@@ -1355,15 +1514,17 @@
 
   // ── Summary cards ──────────────────────────────────────
   function renderSummary(list) {
-    const income  = list.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
-    const expense = list.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
+    const incTx   = list.filter(t => t.type === "income");
+    const expTx   = list.filter(t => t.type === "expense");
+    const income  = incTx.reduce((s,t) => s + t.amount, 0);
+    const expense = expTx.reduce((s,t) => s + t.amount, 0);
     const balance = income - expense;
     document.getElementById("sumIncome").textContent       = fmt(income);
-    document.getElementById("sumIncomeCount").textContent  = `${list.filter(t=>t.type==="income").length} transaction${list.filter(t=>t.type==="income").length!==1?"s":""}`;
+    document.getElementById("sumIncomeCount").textContent  = plural(incTx.length, "transaction");
     document.getElementById("sumExpense").textContent      = fmt(expense);
-    document.getElementById("sumExpenseCount").textContent = `${list.filter(t=>t.type==="expense").length} transaction${list.filter(t=>t.type==="expense").length!==1?"s":""}`;
-    document.getElementById("sumBalance").textContent      = (balance>=0?"+":"") + fmt(balance);
-    document.getElementById("balanceCard").className       = "summary-card " + (balance>=0?"card-balance-pos":"card-balance-neg");
+    document.getElementById("sumExpenseCount").textContent = plural(expTx.length, "transaction");
+    document.getElementById("sumBalance").textContent      = (balance >= 0 ? "+" : "") + fmt(balance);
+    document.getElementById("balanceCard").className       = "summary-card " + (balance >= 0 ? "card-balance-pos" : "card-balance-neg");
   }
 
   // ── Pie chart ──────────────────────────────────────────
@@ -1385,7 +1546,7 @@
     const labels    = Object.keys(totals);
     const data      = labels.map(l => totals[l]);
     const colors    = labels.map((_,i) => CHART_COLORS[i%CHART_COLORS.length]);
-    const borderCol = document.body.classList.contains("dark") ? "#1a1f2e" : "#ffffff";
+    const { borderCol } = getThemeColors();
 
     if (pieChartInstance) {
       pieChartInstance.data.labels                       = labels;
@@ -1411,7 +1572,8 @@
       <div class="legend-item">
         <div class="legend-left">
           <div class="legend-dot" style="background:${colors[i]}"></div>
-          <span class="legend-cat">${lbl}</span>
+          <span class="cat-icon" style="font-size:0.85rem">${catIcon(lbl)}</span>
+          <span class="legend-cat">${esc(lbl)}</span>
         </div>
         <div>
           <span class="legend-amount">${fmt(data[i])}</span>
@@ -1422,21 +1584,25 @@
 
   // ── Monthly Trends Bar Chart ───────────────────────────
   function renderTrends() {
-    const isDark   = document.body.classList.contains("dark");
-    const gridCol  = isDark ? "#2d3748" : "#e2e8f0";
-    const tickCol  = isDark ? "#8896a8" : "#718096";
+    const { gridCol, tickCol } = getThemeColors();
 
     const months = [];
     for (let i = 5; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(1);
-      d.setMonth(d.getMonth() - i);
+      const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i);
       months.push(d.toISOString().slice(0, 7));
     }
+    const monthSet = new Set(months);
+    const labels   = months.map(m => { const [y,mo] = m.split("-"); return `${MONTH_NAMES[parseInt(mo,10)-1].slice(0,3)} ${y}`; });
 
-    const labels  = months.map(m => { const [y,mo]=m.split("-"); return `${MONTH_NAMES[parseInt(mo,10)-1].slice(0,3)} ${y}`; });
-    const income  = months.map(m => transactions.filter(t => t.date.slice(0,7)===m && t.type==="income").reduce((s,t)=>s+t.amount,0));
-    const expense = months.map(m => transactions.filter(t => t.date.slice(0,7)===m && t.type==="expense").reduce((s,t)=>s+t.amount,0));
+    const incMap = {}, expMap = {};
+    for (const t of transactions) {
+      const m = t.date.slice(0, 7);
+      if (!monthSet.has(m)) continue;
+      if (t.type === "income") incMap[m] = (incMap[m] || 0) + t.amount;
+      else                     expMap[m] = (expMap[m] || 0) + t.amount;
+    }
+    const income  = months.map(m => incMap[m] || 0);
+    const expense = months.map(m => expMap[m] || 0);
 
     if (barChartInstance) {
       barChartInstance.data.labels              = labels;
@@ -1480,14 +1646,15 @@
   function exportCSV() {
     const list = getFiltered();
     if (list.length === 0) { alert("No transactions to export for the selected period."); return; }
-    const esc  = v => `"${String(v).replace(/"/g,'""')}"`;
+    const csvQuote = v => `"${String(v).replace(/"/g,'""')}"`;
     const rows = [
-      ["Date","Type","Category","Note","Amount"].map(esc).join(","),
-      ...list.map(t => [t.date,t.type,t.category,t.note||"",t.amount.toFixed(2)].map(esc).join(","))
+      ["Date","Type","Category","Note","Amount"].map(csvQuote).join(","),
+      ...list.map(t => [t.date,t.type,t.category,t.note||"",t.amount.toFixed(2)].map(csvQuote).join(","))
     ];
+    const [y, mo] = activeFilter.split("-");
     const fname = activeFilter === "all"    ? "transactions_all.csv"
-      : activeFilter === "custom" ? "transactions_custom_range.csv"
-      : (() => { const [y,mo]=activeFilter.split("-"); return `transactions_${MONTH_NAMES[parseInt(mo,10)-1]}_${y}.csv`; })();
+                : activeFilter === "custom" ? "transactions_custom_range.csv"
+                : `transactions_${MONTH_NAMES[parseInt(mo,10)-1]}_${y}.csv`;
     const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
     const url  = URL.createObjectURL(blob);
     const a    = Object.assign(document.createElement("a"), { href: url, download: fname });
@@ -1701,7 +1868,7 @@
     applyHeaderRow(bestIdx);
     const dz = document.getElementById("fileDropZone");
     dz.classList.add("file-selected");
-    dz.innerHTML = `<div class="fdz-icon">&#10003;</div><div class="fdz-main">${filename}</div><div class="fdz-hint">${importRawRows.length} data rows detected</div>`;
+    dz.innerHTML = `<div class="fdz-icon">&#10003;</div><div class="fdz-main">${esc(filename)}</div><div class="fdz-hint">${importRawRows.length} data rows detected</div>`;
     renderColMapping();
     document.getElementById("colMapSection").style.display="block";
     document.getElementById("btnNextStep").disabled=false;
@@ -1712,10 +1879,9 @@
     const m = importDetectedMeta;
     if (m.name || m.account || m.bank || m.iban) {
       html += `<div class="import-meta-card"><div class="imc-icon">&#127970;</div><div class="imc-fields">`;
-      if (m.bank)    html += `<div class="imc-item"><span class="imc-label">Bank:</span><span class="imc-value">${m.bank}</span></div>`;
-      if (m.name)    html += `<div class="imc-item"><span class="imc-label">Name:</span><span class="imc-value">${m.name}</span></div>`;
-      if (m.account) html += `<div class="imc-item"><span class="imc-label">Account:</span><span class="imc-value">${m.account}</span></div>`;
-      if (m.iban)    html += `<div class="imc-item"><span class="imc-label">IBAN:</span><span class="imc-value">${m.iban.slice(0,14)}&hellip;</span></div>`;
+      [["bank","Bank",v=>v],["name","Name",v=>v],["account","Account",v=>v],["iban","IBAN",v=>v.slice(0,14)+"…"]]
+        .filter(([k]) => m[k])
+        .forEach(([k,lbl,val]) => { html += `<div class="imc-item"><span class="imc-label">${lbl}:</span><span class="imc-value">${esc(val(m[k]))}</span></div>`; });
       html += `</div></div>`;
     }
     html += `<div class="header-detect-banner">
@@ -1733,7 +1899,7 @@
     for (let i=0; i<limit; i++) {
       const cells = importAllRows[i].map(c=>String(c||"").trim()).filter(c=>c).slice(0,5);
       const isSel = i === importHeaderRowIdx;
-      const preview = cells.join(" &nbsp;|&nbsp; ").slice(0,100);
+      const preview = esc(cells.join(" | ")).slice(0,100);
       html += `<tr class="${isSel?"hpr-selected":""}" onclick="selectHeaderRow(${i})">
         <td class="hpr-num">${i+1}</td>
         <td><label><input type="radio" name="headerRowPick" value="${i}" ${isSel?"checked":""}> ${preview||"<em style='color:var(--text-faint)'>empty row</em>"}</label></td>
@@ -1754,20 +1920,31 @@
     document.getElementById("colMapSection").style.display = "block";
   }
 
+  function buildVisIdx() { return importHeaders.map((h,i) => ({h,i})).filter(x => x.h); }
+  function buildColOpts(visIdx, sel) {
+    return `<option value="">— select —</option>` +
+      visIdx.map(({h,i}) => `<option value="${i}"${sel===i?" selected":""}>${esc(h)}</option>`).join("");
+  }
+  function buildAmtColsHTML(mode) {
+    const visIdx = buildVisIdx();
+    const det    = autoDetectCols(importHeaders);
+    const opts   = sel => buildColOpts(visIdx, sel);
+    return mode === "two"
+      ? `<div class="col-map-grid"><div class="col-map-item"><label>Debit / Withdrawal Column</label><select id="mapDebit">${opts(det.debit)}</select></div><div class="col-map-item"><label>Credit / Deposit Column</label><select id="mapCredit">${opts(det.credit)}</select></div></div>`
+      : `<div class="col-map-grid"><div class="col-map-item"><label>Amount Column</label><select id="mapAmount">${opts(det.amount)}</select></div></div>`;
+  }
+
   function renderColMapping() {
-    const det=autoDetectCols(importHeaders);
-    const visIdx=importHeaders.map((h,i)=>({h,i})).filter(x=>x.h);
-    const opts=(sel)=>`<option value="">— select —</option>`+visIdx.map(({h,i})=>`<option value="${i}"${sel===i?" selected":""}>${h}</option>`).join("");
-    const preview=importRawRows.slice(0,3);
-    let ph=`<div class="csv-preview-wrap"><table class="csv-preview-table"><thead><tr>`;
-    visIdx.forEach(({h})=>ph+=`<th>${h}</th>`);
-    ph+=`</tr></thead><tbody>`;
-    preview.forEach(row=>{ph+=`<tr>`;visIdx.forEach(({i})=>ph+=`<td title="${(row[i]||"").replace(/"/g,"&quot;")}">${String(row[i]||"").slice(0,28)}</td>`);ph+=`</tr>`;});
-    ph+=`</tbody></table></div>`;
-    const amtArea=()=>importAmtMode==="two"
-      ?`<div class="col-map-grid"><div class="col-map-item"><label>Debit / Withdrawal Column</label><select id="mapDebit">${opts(det.debit)}</select></div><div class="col-map-item"><label>Credit / Deposit Column</label><select id="mapCredit">${opts(det.credit)}</select></div></div>`
-      :`<div class="col-map-grid"><div class="col-map-item"><label>Amount Column</label><select id="mapAmount">${opts(det.amount!==""?det.amount:"")}</select></div></div>`;
-    document.getElementById("colMapSection").innerHTML=`
+    const det    = autoDetectCols(importHeaders);
+    const visIdx = buildVisIdx();
+    const opts   = sel => buildColOpts(visIdx, sel);
+    const preview = importRawRows.slice(0, 3);
+    let ph = `<div class="csv-preview-wrap"><table class="csv-preview-table"><thead><tr>`;
+    visIdx.forEach(({h}) => ph += `<th>${esc(h)}</th>`);
+    ph += `</tr></thead><tbody>`;
+    preview.forEach(row => { ph += `<tr>`; visIdx.forEach(({i}) => ph += `<td title="${esc(row[i]||"")}">${esc(String(row[i]||"")).slice(0,28)}</td>`); ph += `</tr>`; });
+    ph += `</tbody></table></div>`;
+    document.getElementById("colMapSection").innerHTML = `
       ${renderDetectBannerHTML()}
       ${ph}
       <div class="col-map-section">
@@ -1781,18 +1958,13 @@
           <label><input type="radio" name="amtMode" value="two" ${importAmtMode==="two"?"checked":""} onchange="switchAmtMode('two')"> Separate Debit &amp; Credit columns</label>
           <label><input type="radio" name="amtMode" value="one" ${importAmtMode==="one"?"checked":""} onchange="switchAmtMode('one')"> Single Amount column</label>
         </div>
-        <div id="amtColsArea">${amtArea()}</div>
+        <div id="amtColsArea">${buildAmtColsHTML(importAmtMode)}</div>
       </div>`;
   }
 
   function switchAmtMode(mode) {
-    importAmtMode=mode;
-    const det=autoDetectCols(importHeaders);
-    const visIdx=importHeaders.map((h,i)=>({h,i})).filter(x=>x.h);
-    const opts=(sel)=>`<option value="">— select —</option>`+visIdx.map(({h,i})=>`<option value="${i}"${sel===i?" selected":""}>${h}</option>`).join("");
-    document.getElementById("amtColsArea").innerHTML=mode==="two"
-      ?`<div class="col-map-grid"><div class="col-map-item"><label>Debit / Withdrawal Column</label><select id="mapDebit">${opts(det.debit)}</select></div><div class="col-map-item"><label>Credit / Deposit Column</label><select id="mapCredit">${opts(det.credit)}</select></div></div>`
-      :`<div class="col-map-grid"><div class="col-map-item"><label>Amount Column</label><select id="mapAmount">${opts(det.amount!==""?det.amount:"")}</select></div></div>`;
+    importAmtMode = mode;
+    document.getElementById("amtColsArea").innerHTML = buildAmtColsHTML(mode);
   }
 
   function proceedToReview() {
@@ -1846,7 +2018,7 @@
       <tr class="${r.status==="dupe"?"row-dupe":""}">
         <td><input type="checkbox" ${r.selected?"checked":""} onchange="toggleImportRow(${i},this.checked)"></td>
         <td style="white-space:nowrap;color:var(--text-muted)">${r.date}</td>
-        <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${r.description.replace(/"/g,"&quot;")}">${r.description}</td>
+        <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.description)}">${esc(r.description)}</td>
         <td style="text-align:right;font-weight:600;white-space:nowrap" class="amount-${r.type}">${fmt(r.amount)}</td>
         <td><select style="font-size:.75rem" onchange="setImportRowType(${i},this.value)">
           <option value="income"${r.type==="income"?" selected":""}>Income</option>
@@ -1867,19 +2039,25 @@
     updateImportSummary();
   }
 
-  function updateImportSummary(){
-    const sel=importReviewRows.filter(r=>r.selected),inc=sel.filter(r=>r.type==="income").length,exp=sel.filter(r=>r.type==="expense").length;
-    const flag=importReviewRows.filter(r=>r.status==="flagged").length,dupe=importReviewRows.filter(r=>r.status==="dupe").length;
-    document.getElementById("importSummaryBar").innerHTML=`
-      <div class="import-stat s-selected"><span class="icount">${sel.length}</span> selected</div>
+  function updateImportSummary() {
+    let selCount = 0, inc = 0, exp = 0, flag = 0, dupe = 0;
+    for (const r of importReviewRows) {
+      if (r.status === "flagged") flag++;
+      if (r.status === "dupe")    dupe++;
+      if (!r.selected) continue;
+      selCount++;
+      if (r.type === "income") inc++; else exp++;
+    }
+    document.getElementById("importSummaryBar").innerHTML = `
+      <div class="import-stat s-selected"><span class="icount">${selCount}</span> selected</div>
       <div class="import-stat s-income"><span class="icount">${inc}</span> income</div>
-      <div class="import-stat s-expense"><span class="icount">${exp}</span> expense${exp!==1?"s":""}</div>
-      ${flag>0?`<div class="import-stat s-flagged"><span class="icount">${flag}</span> flagged for review</div>`:""}
-      ${dupe>0?`<div class="import-stat s-dupe"><span class="icount">${dupe}</span> duplicate${dupe!==1?"s":""} (unchecked)</div>`:""}
-      ${importSkippedBalance>0?`<div class="import-stat" style="color:var(--text-faint)"><span class="icount" style="font-size:.9rem">${importSkippedBalance}</span> balance row${importSkippedBalance!==1?"s":""} skipped</div>`:""}`;
-    const btn=document.getElementById("btnImport");
-    btn.textContent=`Import ${sel.length} Transaction${sel.length!==1?"s":""}`;
-    btn.disabled=sel.length===0;
+      <div class="import-stat s-expense"><span class="icount">${exp}</span> ${plural(exp, "expense")}</div>
+      ${flag > 0 ? `<div class="import-stat s-flagged"><span class="icount">${flag}</span> flagged for review</div>` : ""}
+      ${dupe > 0 ? `<div class="import-stat s-dupe"><span class="icount">${dupe}</span> ${plural(dupe, "duplicate")} (unchecked)</div>` : ""}
+      ${importSkippedBalance > 0 ? `<div class="import-stat" style="color:var(--text-faint)"><span class="icount" style="font-size:.9rem">${importSkippedBalance}</span> ${plural(importSkippedBalance, "balance row")} skipped</div>` : ""}`;
+    const btn = document.getElementById("btnImport");
+    btn.textContent = `Import ${plural(selCount, "Transaction")}`;
+    btn.disabled = selCount === 0;
   }
 
   function backToColMap(){
@@ -1923,8 +2101,8 @@
       <div style="${ti > 0 ? "margin-top:20px;padding-top:20px;border-top:1px solid var(--border)" : ""}">
         <p class="cat-section-label">${t.label}</p>
         <div class="cat-tags">
-          ${CATEGORIES[t.key].map(c => `<span class="cat-tag">${c}</span>`).join("")}
-          ${customCategories[t.key].map(c => `<span class="cat-tag cat-tag-custom">${c}<button class="cat-tag-remove" onclick="removeCustomCategory('${t.key}','${c.replace(/\\/g,"\\\\").replace(/'/g,"\\'")}')">&#x2715;</button></span>`).join("")}
+          ${CATEGORIES[t.key].map(c => `<span class="cat-tag">${esc(c)}</span>`).join("")}
+          ${customCategories[t.key].map(c => `<span class="cat-tag cat-tag-custom">${esc(c)}<button class="cat-tag-remove" data-type="${esc(t.key)}" data-name="${esc(c)}">&#x2715;</button></span>`).join("")}
         </div>
         <div class="cat-add-row">
           <input type="text" id="catInput_${t.key}" placeholder="New ${t.key} category…" maxlength="30"
@@ -1959,19 +2137,19 @@
   function renderTable(list) {
     const tbody = document.getElementById("txBody");
     if (list.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state">No transactions yet. Add one above.</div></td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><span class="empty-state-icon">🗂️</span><span class="empty-state-msg">No transactions found. Add one above.</span></div></td></tr>`;
       return;
     }
     tbody.innerHTML = list.map(t => `
       <tr>
-        <td>${fmtDate(t.date)}</td>
-        <td><span class="badge badge-${t.type}">${t.type}</span></td>
-        <td>${t.category}</td>
-        <td style="color:var(--text-muted)">${t.note || "—"}</td>
-        <td style="text-align:right" class="amount-${t.type}">${t.type==="income"?"+":"-"}${fmt(t.amount)}</td>
-        <td style="text-align:right;white-space:nowrap">
-          <button class="btn-edit"   onclick="handleEdit('${t.id}')">Edit</button>
-          <button class="btn-delete" onclick="handleDelete('${t.id}')">Delete</button>
+        <td style="color:var(--text-muted);font-size:0.82rem">${fmtDate(t.date)}</td>
+        <td><span class="badge badge-${t.type}">${t.type === "income" ? "↑" : "↓"} ${t.type}</span></td>
+        <td><span style="display:inline-flex;align-items:center;gap:5px"><span class="cat-icon">${catIcon(t.category)}</span>${esc(t.category)}</span></td>
+        <td style="color:var(--text-muted);font-size:0.83rem;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.note) || "<span style='color:var(--text-faint)'>—</span>"}</td>
+        <td class="td-amount amount-${t.type}">${t.type==="income"?"+":"-"}${fmt(t.amount)}</td>
+        <td class="td-actions">
+          <button class="btn-edit"   data-id="${esc(t.id)}">Edit</button>
+          <button class="btn-delete" data-id="${esc(t.id)}">Delete</button>
         </td>
       </tr>`).join("");
   }
